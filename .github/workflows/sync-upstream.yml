@@ -1,0 +1,121 @@
+name: Sync Upstream (poteto/plugins)
+
+on:
+  schedule:
+    # Every Monday at 09:00 WIB (02:00 UTC)
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "Target branch for the sync PR (leave empty to auto-detect)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sync from poteto/plugins main
+        id: sync
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TARGET: ${{ inputs.target_branch }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Determine target base branch
+          if [ -n "$INPUT_TARGET" ]; then
+            TARGET_BRANCH="$INPUT_TARGET"
+          elif git ls-remote --exit-code --heads origin antigravity-compatible >/dev/null 2>&1; then
+            TARGET_BRANCH="antigravity-compatible"
+          else
+            TARGET_BRANCH="main"
+          fi
+
+          git fetch origin "$TARGET_BRANCH"
+          git checkout -B "$TARGET_BRANCH" "origin/$TARGET_BRANCH"
+
+          git remote add upstream https://github.com/poteto/plugins.git
+          git fetch upstream main
+
+          NEW_COMMITS=$(git rev-list --count HEAD..upstream/main)
+          if [ "$NEW_COMMITS" -eq 0 ]; then
+            echo "Already up to date with poteto/plugins main."
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          UPSTREAM_SHA=$(git rev-parse --short upstream/main)
+          SYNC_BRANCH="sync/upstream-main"
+
+          git checkout -B "$SYNC_BRANCH"
+
+          # Merge upstream while preserving Antigravity-adapted hunks on conflict
+          set +e
+          git merge upstream/main --no-edit -X ours
+          MERGE_EXIT=$?
+          set -e
+
+          CONFLICT_NOTE=""
+          if [ "$MERGE_EXIT" -ne 0 ]; then
+            CONFLICTED=$(git diff --name-only --diff-filter=U)
+            if [ -n "$CONFLICTED" ]; then
+              echo "$CONFLICTED" | xargs git checkout --ours --
+              git add -A
+              git commit --no-edit -m "chore: sync upstream poteto/plugins (${UPSTREAM_SHA})"
+              CONFLICT_NOTE="Files with conflicts auto-kept from our Antigravity branch (please review):"$'\n'"$(echo "$CONFLICTED" | sed 's/^/- `/; s/$/`/')"
+            fi
+          fi
+
+          # Validate Antigravity plugin manifests & components
+          if [ -f scripts/validate-antigravity-plugins.mjs ]; then
+            node scripts/validate-antigravity-plugins.mjs
+          fi
+
+          git push --force origin "$SYNC_BRANCH"
+
+          COMMIT_LOG=$(git log --oneline "origin/${TARGET_BRANCH}..upstream/main" | head -n 30)
+          PR_TITLE="chore: sync upstream poteto/plugins (${UPSTREAM_SHA})"
+          PR_BODY=$(cat <<EOF
+          ## Upstream Sync from \`poteto/plugins\` (\`main\`)
+
+          - **New upstream commits**: ${NEW_COMMITS}
+          - **Upstream HEAD**: \`${UPSTREAM_SHA}\`
+          - **Target branch**: \`${TARGET_BRANCH}\`
+
+          ### Commits included
+          \`\`\`
+          ${COMMIT_LOG}
+          \`\`\`
+
+          ${CONFLICT_NOTE}
+          EOF
+          )
+
+          EXISTING_PR=$(gh pr list --head "$SYNC_BRANCH" --base "$TARGET_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "$PR_TITLE" --body "$PR_BODY"
+            echo "Updated existing PR #${EXISTING_PR}"
+          else
+            gh pr create --base "$TARGET_BRANCH" --head "$SYNC_BRANCH" --title "$PR_TITLE" --body "$PR_BODY"
+          fi
+
+          echo "updated=true" >> "$GITHUB_OUTPUT"
