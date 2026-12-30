@@ -14,7 +14,7 @@ Use when the user asks to mine prior chats, maintain `AGENTS.md`, or run the con
 
 ## Workflow
 
-1. Call `agents-memory-updater`.
+1. Delegate to `agents-memory-updater` (in Antigravity, read `../../agents/agents-memory-updater.md` and run it via `define_subagent` + `invoke_subagent` or `invoke_subagent` with `TypeName: "self"`).
 2. Return the updater result.
 
 ## Guardrails

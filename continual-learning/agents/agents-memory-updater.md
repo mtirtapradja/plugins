@@ -18,7 +18,9 @@ Use from `continual-learning` when transcript deltas may produce durable memory 
    - `## Learned User Preferences`
    - `## Learned Workspace Facts`
 2. Load the incremental index if present.
-3. Inspect only transcript files under `~/.cursor/projects/<workspace-slug>/agent-transcripts/` that are new or have newer mtimes than the index.
+3. Inspect only transcript files that are new or have newer mtimes than the index:
+   - **Antigravity**: use the `transcriptPath` provided by the Stop hook or `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl`.
+   - **Cursor (legacy)**: `~/.cursor/projects/<workspace-slug>/agent-transcripts/`.
 4. Pull out only durable, reusable items:
    - recurring user preferences or corrections
    - stable workspace facts
@@ -43,5 +45,5 @@ Use from `continual-learning` when transcript deltas may produce durable memory 
 
 ## Output
 
-- Updated `AGENTS.md` and `.cursor/hooks/state/continual-learning-index.json` when needed
+- Updated `AGENTS.md` and `.agents/hooks/state/continual-learning-index.json` (or legacy `.cursor/hooks/state/continual-learning-index.json`) when needed
 - Otherwise exactly `No high-signal memory updates.`

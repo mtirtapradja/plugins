@@ -14,7 +14,8 @@ Build a canvas that presents a PR diff reorganized for reviewer comprehension â€
 
 ## Prerequisites
 
-Read `~/.cursor/skills-cursor/canvas/SKILL.md` first. It contains the generation policy, design guidance, slop rules, self-check, and file-path conventions you must follow. The full component and hook surface is declared in `~/.cursor/skills-cursor/canvas/sdk/index.d.ts` and its sibling `.d.ts` files â€” read them to discover exact exports and prop shapes rather than guessing.
+- **In Antigravity**: Render the PR review as a self-contained interactive `.html` artifact in the conversation's artifact directory (`<appDataDir>/brain/<conversation-id>/pr-review-canvas.html`) with `ArtifactMetadata` (`UserFacing: true`, `RequestFeedback: false`). Follow Antigravity's `generative_ui` skill for clean typography, syntax-highlighted diffs, collapsible boilerplate sections, callout badges, and interactive state.
+- **In Cursor (legacy)**: If running inside Cursor with `~/.cursor/skills-cursor/canvas/SKILL.md` available, follow that guide and the Canvas SDK types in `~/.cursor/skills-cursor/canvas/sdk/index.d.ts`.
 
 ## Gather the diff
 

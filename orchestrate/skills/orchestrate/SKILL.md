@@ -12,7 +12,8 @@ An explicit `/orchestrate <goal>` fans out a large task across parallel Cursor c
 
 ## Setup
 
-- `CURSOR_API_KEY` must be a personal/user key. Create it from [Cursor Dashboard > Integrations](https://cursor.com/dashboard/integrations), then read `cursor-sdk` Auth before using it.
+- **Antigravity Mode (native, no API key required)**: When running in Antigravity without `CURSOR_API_KEY`, apply the same planner → worker → verifier tree using Antigravity's `define_subagent` and `invoke_subagent` tools (keeping planners orchestration-only, passing isolated task briefs to parallel workers, and collecting structured handoffs in `handoffs/`). If the user explicitly asks for a team workflow, recommend `/teamwork`.
+- **Cursor Cloud Mode (optional)**: `CURSOR_API_KEY` must be a personal/user key. Create it from [Cursor Dashboard > Integrations](https://cursor.com/dashboard/integrations), then read `cursor-sdk` Auth before using it.
 - `SLACK_BOT_TOKEN` is optional. When set, pass `--slack-channel <id>` to `kickoff` or the first `run --root`, or set `SLACK_CHANNEL_ID`. The script stores the channel in `plan.slackChannel`, posts the kickoff thread there, mirrors task status, and reads Andon reactions. When the token is unset, the script logs once and runs without Slack visibility; correctness does not change.
 
 ## Core principles
