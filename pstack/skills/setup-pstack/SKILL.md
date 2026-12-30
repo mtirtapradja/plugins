@@ -5,17 +5,22 @@ description: Configure which models pstack uses per role. Detects your available
 
 # Setup pstack
 
-Write `~/.cursor/rules/pstack-models.mdc`, an always-applied rule that sets pstack's model per role. The skills read it and fall back to their inline defaults when a line is absent, so this is an override layer, not a requirement.
+Write an always-applied rule that sets pstack's model per role:
+- **Antigravity**: `.agents/rules/pstack-models.md` (workspace) or `~/.gemini/config/rules/pstack-models.md` (global)
+- **Cursor**: `~/.cursor/rules/pstack-models.mdc`
+
+The skills read it and fall back to their inline defaults when a line is absent, so this is an override layer, not a requirement.
 
 ## Steps
 
 ### 1. Detect available models
 
-Enumerate the model slugs you can pass to a `Task` subagent in this session; that is the dependable source. If Cursor also exposes a models API or CLI that lists the user's entitled models, prefer it for completeness. If you cannot detect any, ask the user to paste the slugs they have access to. Never write a slug you have not confirmed is available.
+- **Antigravity**: Use Antigravity's `invoke_subagent` `Model` tiers (`inherit`, `flash`, `flash_lite`, `pro`) — default to `inherit` unless the user explicitly asks to pin a tier.
+- **Cursor**: Enumerate the model slugs you can pass to a `Task` subagent in this session. If you cannot detect any, ask the user to paste the slugs they have access to. Never write a slug you have not confirmed is available.
 
 ### 2. Load current state
 
-The default role-to-model mapping is the rule shape shown in step 5 below. If `~/.cursor/rules/pstack-models.mdc` already exists, read it and treat its values as the current choices. Otherwise start from those defaults.
+The default role-to-model mapping is the rule shape shown in step 5 below. If `.agents/rules/pstack-models.md`, `~/.gemini/config/rules/pstack-models.md`, or `~/.cursor/rules/pstack-models.mdc` already exists, read it and treat its values as the current choices. Otherwise start from those defaults.
 
 ### 3. Map and confirm
 

@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "path": ".",
+      "include_only": [
+        "agent-compatibility",
+        "cli-for-agent",
+        "continual-learning",
+        "create-plugin",
+        "cursor-sdk",
+        "cursor-team-kit",
+        "docs-canvas",
+        "orchestrate",
+        "pr-review-canvas",
+        "pstack",
+        "ralph-loop",
+        "teaching",
+        "thermos"
+      ]
+    }
+  ]
+}

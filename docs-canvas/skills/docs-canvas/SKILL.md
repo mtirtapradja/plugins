@@ -20,7 +20,8 @@ Build a canvas that presents documentation — architecture notes, API reference
 
 ## Prerequisites
 
-Read `~/.cursor/skills-cursor/canvas/SKILL.md` first. It contains the generation policy, design guidance, slop rules, self-check, and file-path conventions you must follow. The full component and hook surface is declared in `~/.cursor/skills-cursor/canvas/sdk/index.d.ts` and its sibling `.d.ts` files — read them to discover exact exports and prop shapes rather than guessing.
+- **In Antigravity**: Render the documentation as a self-contained interactive `.html` artifact in the conversation's artifact directory (`<appDataDir>/brain/<conversation-id>/docs-canvas.html`) with `ArtifactMetadata` (`UserFacing: true`, `RequestFeedback: false`). Follow Antigravity's `generative_ui` skill for sticky table of contents, syntax-highlighted code blocks, Mermaid diagrams, callouts, and responsive layout.
+- **In Cursor (legacy)**: If running inside Cursor with `~/.cursor/skills-cursor/canvas/SKILL.md` available, follow that guide and the Canvas SDK types in `~/.cursor/skills-cursor/canvas/sdk/index.d.ts`.
 
 ## Gather the source material
 

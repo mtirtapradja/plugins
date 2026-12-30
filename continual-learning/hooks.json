@@ -1,0 +1,11 @@
+{
+  "continual-learning-stop": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/continual-learning-stop-antigravity.mjs",
+        "timeout": 15
+      }
+    ]
+  }
+}

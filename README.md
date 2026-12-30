@@ -20,22 +20,55 @@ Official Cursor plugins for popular developer tools, frameworks, and SaaS produc
 
 Author values match each plugin’s `plugin.json` `author.name` (Cursor lists `plugins@cursor.com` in the manifest).
 
+## Antigravity compatibility
+
+All 13 plugins in this repository are compatible with **Google Antigravity** (while retaining `.cursor-plugin/` manifests for Cursor compatibility):
+
+- **Automatic discovery**: [`.agents/plugins.json`](.agents/plugins.json) registers all plugins at the repository root.
+- **Native plugin manifests**: Every plugin includes a root `plugin.json`.
+- **Rules**: Cursor `.mdc` rules are consolidated into `rules/AGENTS.md`.
+- **Hooks**: `continual-learning` and `ralph-loop` include Antigravity-native root `hooks.json` files and Stop hook scripts conforming to Antigravity's camelCase `Stop` contract.
+- **Skills**: Canvas, orchestration, memory, loop, and pstack skills include Antigravity-native paths and rendering instructions (HTML artifacts, `invoke_subagent`, `.agents/`).
+
+### Use in Antigravity
+
+- **Workspace-wide (automatic)**: Open this repository in Antigravity — `.agents/plugins.json` is discovered automatically.
+- **Across all projects (global)**: Add this repository to `~/.gemini/config/plugins.json`:
+
+  ```json
+  {
+    "inherits": [
+      {
+        "path": "/absolute/path/to/plugins/.agents/plugins.json"
+      }
+    ]
+  }
+  ```
+
+- **Validate Antigravity compatibility**:
+
+  ```bash
+  node scripts/validate-antigravity-plugins.mjs
+  ```
+
 ## Repository structure
 
-This is a multi-plugin marketplace repository. The root `.cursor-plugin/marketplace.json` lists all plugins, and each plugin has its own manifest:
+This is a multi-plugin repository supporting both **Antigravity** and **Cursor**:
 
 ```
 plugins/
+├── .agents/
+│   └── plugins.json           # Antigravity plugin registry (lists all plugins)
 ├── .cursor-plugin/
-│   └── marketplace.json       # Marketplace manifest (lists all plugins)
+│   └── marketplace.json       # Cursor marketplace manifest
 ├── plugin-name/
+│   ├── plugin.json            # Antigravity native plugin manifest
+│   ├── hooks.json             # Optional: Antigravity lifecycle hooks (plugin root)
 │   ├── .cursor-plugin/
-│   │   └── plugin.json        # Per-plugin manifest
+│   │   └── plugin.json        # Cursor plugin manifest
 │   ├── skills/                # Agent skills (SKILL.md with frontmatter)
-│   ├── rules/                 # Cursor rules (.mdc files)
-│   ├── mcp.json               # MCP server definitions
+│   ├── rules/                 # Rules (AGENTS.md for Antigravity, .mdc for Cursor)
 │   ├── README.md
-│   ├── CHANGELOG.md
 │   └── LICENSE
 └── ...
 ```
